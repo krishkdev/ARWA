@@ -49,6 +49,7 @@ os.environ.setdefault("FAISS_INDEX_PATH", STORE_DIR)
 OLD_METADATA_FILE = str(_ROOT / "data" / "documents.json")
 DB_PATH = str(_ROOT / "data" / "arwa.db")
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
+REASON_CONTEXT_CHUNKS = 8  # chunks placed in the answer prompt and verified
 
 
 # ── FAISS index recovery ──────────────────────────────────────────────────────
@@ -360,9 +361,12 @@ async def chat(req: ChatRequest):
                     break
 
             # ── REASON (streaming) ───────────────────────────────────────────
-            chunks = state.get("retrieved_chunks", [])
+            # The verifier must judge exactly the evidence the answer was
+            # generated from; a wider retry can return more chunks than fit.
+            chunks = list(state.get("retrieved_chunks", []))[:REASON_CONTEXT_CHUNKS]
+            state = apply(state, {"retrieved_chunks": chunks})
             context_parts: list[str] = []
-            for i, ch in enumerate(chunks[:8]):
+            for i, ch in enumerate(chunks):
                 page = getattr(ch, "page", "?")
                 fname = meta.get(getattr(ch, "document_id", ""), {}).get("filename", "document")
                 context_parts.append(f"[{i+1}] {fname} p.{page}:\n{ch.text}")
