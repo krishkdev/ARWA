@@ -1,0 +1,369 @@
+{
+  "generated_at": "2026-12-15T08:21:21+00:00",
+  "git_commit": "7beaf9e",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "embedder": "hash",
+  "dataset": {
+    "path": "eval/dataset.jsonl",
+    "queries": 24,
+    "invalid": [],
+    "documents": {
+      "EVALUATION.md": {
+        "pages": 2,
+        "chunks": 2
+      },
+      "README.md": {
+        "pages": 3,
+        "chunks": 2
+      },
+      "claude.md": {
+        "pages": 9,
+        "chunks": 6
+      }
+    }
+  },
+  "config": {
+    "chunk_tokens": 650,
+    "overlap_tokens": 100,
+    "ks": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "relevance": "a retrieved chunk is relevant if it contains the labelled evidence span"
+  },
+  "retrieval": {
+    "scoped": {
+      "recall@1": 0.7083,
+      "recall@3": 0.9583,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.8299,
+      "latency_ms_p50": 0.422,
+      "latency_ms_p95": 0.679
+    },
+    "all_docs": {
+      "recall@1": 0.625,
+      "recall@3": 0.8333,
+      "recall@5": 0.875,
+      "recall@10": 1.0,
+      "mrr": 0.7507,
+      "latency_ms_p50": 0.472,
+      "latency_ms_p95": 0.723
+    }
+  },
+  "page_attribution_accuracy": 0.5,
+  "ingest_ms_per_doc": {
+    "EVALUATION.md": 18.6,
+    "README.md": 8.9,
+    "claude.md": 26.5
+  },
+  "cost": {
+    "prices_usd_per_mtok": {
+      "embedding": 0.13,
+      "llm_input": 3.0,
+      "llm_output": 15.0
+    },
+    "embedding_tokens_ingest_cl100k": 5412,
+    "embedding_tokens_queries_cl100k": 273,
+    "projected_embedding_usd": 0.000739,
+    "reason_prompt_tokens_cl100k_mean": 4429.2,
+    "note": "Embedding counts use cl100k_base (the text-embedding-3 tokenizer). Reason prompt tokens are a cl100k proxy for one Claude call; Claude's tokenizer differs and planner/verifier calls and output tokens are excluded. Projections, not billed amounts."
+  },
+  "llm_metrics": {
+    "measured": false,
+    "reason": "not requested (--llm not set); no paid LLM calls were made"
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "doc": "claude.md",
+      "evidence_page": 2,
+      "query_embedding_tokens": 14,
+      "scoped_latency_ms": 4.503494000005048,
+      "scoped_rank": 2,
+      "all_docs_latency_ms": 0.7225000000516957,
+      "all_docs_rank": 2,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4759
+    },
+    {
+      "id": "q02",
+      "doc": "claude.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 8,
+      "scoped_latency_ms": 0.5805550000559379,
+      "scoped_rank": 3,
+      "all_docs_latency_ms": 0.5271549999861236,
+      "all_docs_rank": 7,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4304
+    },
+    {
+      "id": "q03",
+      "doc": "claude.md",
+      "evidence_page": 5,
+      "query_embedding_tokens": 11,
+      "scoped_latency_ms": 0.5221959999062165,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.7041850000177874,
+      "all_docs_rank": 1,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4954
+    },
+    {
+      "id": "q04",
+      "doc": "claude.md",
+      "evidence_page": 5,
+      "query_embedding_tokens": 12,
+      "scoped_latency_ms": 0.4131209999513885,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.6059820000245963,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4127
+    },
+    {
+      "id": "q05",
+      "doc": "claude.md",
+      "evidence_page": 6,
+      "query_embedding_tokens": 12,
+      "scoped_latency_ms": 0.39423600003374304,
+      "scoped_rank": 3,
+      "all_docs_latency_ms": 0.43054399998254667,
+      "all_docs_rank": 3,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4207
+    },
+    {
+      "id": "q06",
+      "doc": "claude.md",
+      "evidence_page": 4,
+      "query_embedding_tokens": 12,
+      "scoped_latency_ms": 0.4397719999360561,
+      "scoped_rank": 2,
+      "all_docs_latency_ms": 0.5179369999268602,
+      "all_docs_rank": 4,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4757
+    },
+    {
+      "id": "q07",
+      "doc": "claude.md",
+      "evidence_page": 7,
+      "query_embedding_tokens": 11,
+      "scoped_latency_ms": 0.4615829999465859,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.48547699998380267,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4206
+    },
+    {
+      "id": "q08",
+      "doc": "claude.md",
+      "evidence_page": 3,
+      "query_embedding_tokens": 13,
+      "scoped_latency_ms": 0.3898979999803487,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.46974800000043615,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4127
+    },
+    {
+      "id": "q09",
+      "doc": "claude.md",
+      "evidence_page": 8,
+      "query_embedding_tokens": 7,
+      "scoped_latency_ms": 0.481379999996534,
+      "scoped_rank": 4,
+      "all_docs_latency_ms": 0.4096650000064983,
+      "all_docs_rank": 6,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4751
+    },
+    {
+      "id": "q10",
+      "doc": "claude.md",
+      "evidence_page": 5,
+      "query_embedding_tokens": 10,
+      "scoped_latency_ms": 0.4160680000495631,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.42923199998767814,
+      "all_docs_rank": 1,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4835
+    },
+    {
+      "id": "q11",
+      "doc": "claude.md",
+      "evidence_page": 4,
+      "query_embedding_tokens": 15,
+      "scoped_latency_ms": 0.5544959999497223,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.49464500000340195,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4392
+    },
+    {
+      "id": "q12",
+      "doc": "claude.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 10,
+      "scoped_latency_ms": 0.3311079999548383,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.43559400000958703,
+      "all_docs_rank": 1,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4125
+    },
+    {
+      "id": "q13",
+      "doc": "README.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 10,
+      "scoped_latency_ms": 0.4255850000163264,
+      "scoped_rank": 2,
+      "all_docs_latency_ms": 0.4158570000072359,
+      "all_docs_rank": 8,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4936
+    },
+    {
+      "id": "q14",
+      "doc": "README.md",
+      "evidence_page": 2,
+      "query_embedding_tokens": 12,
+      "scoped_latency_ms": 0.32634000001507957,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.43581399995673564,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4756
+    },
+    {
+      "id": "q15",
+      "doc": "README.md",
+      "evidence_page": 2,
+      "query_embedding_tokens": 13,
+      "scoped_latency_ms": 0.4178709999678176,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.39648100005251763,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4127
+    },
+    {
+      "id": "q16",
+      "doc": "README.md",
+      "evidence_page": 3,
+      "query_embedding_tokens": 10,
+      "scoped_latency_ms": 0.4255249999687294,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.47459600000365754,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4306
+    },
+    {
+      "id": "q17",
+      "doc": "README.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 11,
+      "scoped_latency_ms": 0.2817870000626499,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.5725189998884161,
+      "all_docs_rank": 1,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4124
+    },
+    {
+      "id": "q18",
+      "doc": "README.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 10,
+      "scoped_latency_ms": 0.3259389999357154,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.3712039999754779,
+      "all_docs_rank": 2,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4756
+    },
+    {
+      "id": "q19",
+      "doc": "README.md",
+      "evidence_page": 2,
+      "query_embedding_tokens": 12,
+      "scoped_latency_ms": 0.4686459999447834,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.48293200006810366,
+      "all_docs_rank": 1,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4127
+    },
+    {
+      "id": "q20",
+      "doc": "EVALUATION.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 12,
+      "scoped_latency_ms": 0.6788880000385689,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 1.2705650000270907,
+      "all_docs_rank": 1,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4939
+    },
+    {
+      "id": "q21",
+      "doc": "EVALUATION.md",
+      "evidence_page": 2,
+      "query_embedding_tokens": 13,
+      "scoped_latency_ms": 0.476240000011785,
+      "scoped_rank": 2,
+      "all_docs_latency_ms": 0.3972120000526047,
+      "all_docs_rank": 2,
+      "page_label_correct": false,
+      "reason_prompt_tokens_cl100k": 4126
+    },
+    {
+      "id": "q22",
+      "doc": "EVALUATION.md",
+      "evidence_page": 2,
+      "query_embedding_tokens": 16,
+      "scoped_latency_ms": 0.3953789999968649,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.47564800001964613,
+      "all_docs_rank": 1,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4130
+    },
+    {
+      "id": "q23",
+      "doc": "EVALUATION.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 8,
+      "scoped_latency_ms": 0.37918900000022404,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.4390999999941414,
+      "all_docs_rank": 1,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4303
+    },
+    {
+      "id": "q24",
+      "doc": "EVALUATION.md",
+      "evidence_page": 1,
+      "query_embedding_tokens": 11,
+      "scoped_latency_ms": 0.4105070000832711,
+      "scoped_rank": 1,
+      "all_docs_latency_ms": 0.4600190000019211,
+      "all_docs_rank": 2,
+      "page_label_correct": true,
+      "reason_prompt_tokens_cl100k": 4126
+    }
+  ]
+}
