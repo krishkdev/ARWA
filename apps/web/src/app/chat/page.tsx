@@ -191,7 +191,7 @@ function ChatPageInner() {
         setSending(false)
       }
     },
-    [sending, selectedDocIds]
+    [sending, selectedDocIds, activeDocId]
   )
 
   const activeDoc = docs.find((d) => d.document_id === activeDocId)

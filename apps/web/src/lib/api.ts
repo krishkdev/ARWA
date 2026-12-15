@@ -1,7 +1,24 @@
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
+// Per-browser session namespace for documents and conversations. This keeps
+// sessions apart on a shared server; it is not user authentication.
+const SESSION_KEY = "arwa-session";
+
+function sessionHeaders(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  let id = window.localStorage.getItem(SESSION_KEY);
+  if (!id) {
+    id = window.crypto.randomUUID();
+    window.localStorage.setItem(SESSION_KEY, id);
+  }
+  return { "X-ARWA-Session": id };
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, init);
+  const res = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: { ...sessionHeaders(), ...(init?.headers ?? {}) },
+  });
   if (!res.ok) {
     let detail = res.statusText;
     try {
@@ -116,7 +133,7 @@ export async function* streamChat(
 ): AsyncGenerator<StreamEvent> {
   const res = await fetch(`${BASE}/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...sessionHeaders() },
     body: JSON.stringify({
       query,
       document_ids: documentIds,
