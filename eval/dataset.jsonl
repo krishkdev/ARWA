@@ -1,0 +1,24 @@
+{"id": "q01", "doc": "claude.md", "question": "What hex color is used for citation and grounding elements in the interface?", "evidence": "#1A8A6B"}
+{"id": "q02", "doc": "claude.md", "question": "Which embedding model turns chunks into vectors?", "evidence": "OpenAI text-embedding-3-large"}
+{"id": "q03", "doc": "claude.md", "question": "When is the confidence bar drawn in the danger color?", "evidence": "`--color-danger` when confidence < 0.4"}
+{"id": "q04", "doc": "claude.md", "question": "How wide is the left sources panel on the chat screen?", "evidence": "Left panel (256px)"}
+{"id": "q05", "doc": "claude.md", "question": "Which typeface family is used throughout the agent trace view?", "evidence": "Font: `--font-mono` throughout"}
+{"id": "q06", "doc": "claude.md", "question": "At what pixel sizes must the PDF document icon be available?", "evidence": "Sizes: 16px, 24px, 36px, 48px"}
+{"id": "q07", "doc": "claude.md", "question": "Which API route fetches the history of a conversation?", "evidence": "GET /chat/{conversation_id}"}
+{"id": "q08", "doc": "claude.md", "question": "What is the base unit that all spacing values are multiples of?", "evidence": "8px base unit"}
+{"id": "q09", "doc": "claude.md", "question": "Which screens use the dark theme?", "evidence": "Dark mode applies to chat screen only"}
+{"id": "q10", "doc": "claude.md", "question": "What placeholder text appears in the chat input bar?", "evidence": "placeholder \"Ask a question...\""}
+{"id": "q11", "doc": "claude.md", "question": "Where is the user sent after a PDF finishes uploading on the landing page?", "evidence": "redirect to `/chat?doc={id}`"}
+{"id": "q12", "doc": "claude.md", "question": "Which vector database stores the index for the MVP?", "evidence": "FAISS (local, MVP)"}
+{"id": "q13", "doc": "README.md", "question": "What is the maximum size of an uploaded PDF?", "evidence": "up to 50 MB per file"}
+{"id": "q14", "doc": "README.md", "question": "Which Docker Compose version is needed to start the containers?", "evidence": "Compose 2.24+"}
+{"id": "q15", "doc": "README.md", "question": "Where can an offline mirror place the tokenizer file for container builds?", "evidence": "apps/api/tokenizer/cl100k_base"}
+{"id": "q16", "doc": "README.md", "question": "Is there any login or per-user access control?", "evidence": "There is no authentication or per-user authorization"}
+{"id": "q17", "doc": "README.md", "question": "Which Python version is recommended for running the API locally?", "evidence": "Use Python 3.11"}
+{"id": "q18", "doc": "README.md", "question": "Does the tool execution step call real external tools?", "evidence": "tool-execution node is currently a stub"}
+{"id": "q19", "doc": "README.md", "question": "What URL is used to check that the API is healthy?", "evidence": "localhost:8000/api/v1/health"}
+{"id": "q20", "doc": "docs/EVALUATION.md", "question": "How is retrieval recall at k defined in the evaluation plan?", "evidence": "Fraction of labeled evidence recovered"}
+{"id": "q21", "doc": "docs/EVALUATION.md", "question": "How is the 95th percentile latency computed when scoring traces?", "evidence": "P95 uses nearest rank"}
+{"id": "q22", "doc": "docs/EVALUATION.md", "question": "How do we stop refusals and abstentions from inflating quality numbers?", "evidence": "report coverage separately"}
+{"id": "q23", "doc": "docs/EVALUATION.md", "question": "What does the claim support metric measure?", "evidence": "Fraction of answer claims supported by source evidence"}
+{"id": "q24", "doc": "docs/EVALUATION.md", "question": "Which baselines should the current pipeline be compared against?", "evidence": "basic top-k RAG"}
