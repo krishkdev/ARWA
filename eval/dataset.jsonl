@@ -17,8 +17,8 @@
 {"id": "q17", "doc": "README.md", "question": "Which Python version is recommended for running the API locally?", "evidence": "Use Python 3.11"}
 {"id": "q18", "doc": "README.md", "question": "Does the tool execution step call real external tools?", "evidence": "tool-execution node is currently a stub"}
 {"id": "q19", "doc": "README.md", "question": "What URL is used to check that the API is healthy?", "evidence": "localhost:8000/api/v1/health"}
-{"id": "q20", "doc": "docs/EVALUATION.md", "question": "How is retrieval recall at k defined in the evaluation plan?", "evidence": "Fraction of labeled evidence recovered"}
-{"id": "q21", "doc": "docs/EVALUATION.md", "question": "How is the 95th percentile latency computed when scoring traces?", "evidence": "P95 uses nearest rank"}
-{"id": "q22", "doc": "docs/EVALUATION.md", "question": "How do we stop refusals and abstentions from inflating quality numbers?", "evidence": "report coverage separately"}
-{"id": "q23", "doc": "docs/EVALUATION.md", "question": "What does the claim support metric measure?", "evidence": "Fraction of answer claims supported by source evidence"}
-{"id": "q24", "doc": "docs/EVALUATION.md", "question": "Which baselines should the current pipeline be compared against?", "evidence": "basic top-k RAG"}
+{"id": "q20", "doc": "EVALUATION.md", "question": "How is retrieval recall at k defined in the evaluation plan?", "evidence": "Fraction of labeled evidence recovered"}
+{"id": "q21", "doc": "EVALUATION.md", "question": "How is the 95th percentile latency computed when scoring traces?", "evidence": "P95 uses nearest rank"}
+{"id": "q22", "doc": "EVALUATION.md", "question": "How do we stop refusals and abstentions from inflating quality numbers?", "evidence": "report coverage separately"}
+{"id": "q23", "doc": "EVALUATION.md", "question": "What does the claim support metric measure?", "evidence": "Fraction of answer claims supported by source evidence"}
+{"id": "q24", "doc": "EVALUATION.md", "question": "Which baselines should the current pipeline be compared against?", "evidence": "basic top-k RAG"}

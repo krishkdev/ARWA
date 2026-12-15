@@ -41,7 +41,7 @@ Recall is the mean fraction of distinct relevant IDs found in the first K ranks 
 
 ## Evaluation harness
 
-`python eval/run_eval.py` runs offline with no API keys. It renders `README.md`, `claude.md` and `docs/EVALUATION.md` to PDF, ingests them through the production extraction, chunking, FAISS indexing and `rag.retriever.retrieve` code, and asks the 24 labelled questions in `eval/dataset.jsonl`. Each label is a short evidence span copied from the source; a retrieved chunk is relevant when it contains that span. Labels that no longer match the documents are reported as invalid, not dropped.
+`python eval/run_eval.py` runs offline with no API keys. It renders frozen copies of `README.md`, `claude.md` and `docs/EVALUATION.md` (in `eval/corpus/`, taken at commit 123ed65) to PDF, ingests them through the production extraction, chunking, FAISS indexing and `rag.retriever.retrieve` code, and asks the 24 labelled questions in `eval/dataset.jsonl`. Each label is a short evidence span copied from the source; a retrieved chunk is relevant when it contains that span. Labels that no longer match the documents are reported as invalid, not dropped.
 
 Offline embeddings come from a deterministic hashing embedder, so Recall@K, MRR and latency describe the pipeline with a lexical embedder, not `text-embedding-3-large`. Recall@K equals the hit rate because each query has one evidence span. `scoped` searches only the labelled document; `all_docs` searches all three. Page attribution compares the page recorded on the first relevant chunk with the page that holds the evidence. Embedding cost is projected from exact cl100k token counts and a configurable price.
 

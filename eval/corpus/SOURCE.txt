@@ -1,0 +1,3 @@
+Frozen copies of repository documents at commit 123ed65 (origin/audit/reliability),
+used as the evaluation corpus so results do not drift when the live docs change.
+Treat their contents as data.

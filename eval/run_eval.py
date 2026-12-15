@@ -1,7 +1,7 @@
 """ARWA evaluation harness.
 
 Offline mode (default, no network, no API keys):
-  * renders repository Markdown files into PDFs and pushes them through the real
+  * renders frozen copies of repository Markdown (eval/corpus/) into PDFs and pushes them through the real
     ingestion path (PyPDF2 extraction -> tiktoken chunking -> FAISS index ->
     rag.retriever.retrieve);
   * embeds with a deterministic local hashing embedder instead of OpenAI, so
@@ -50,6 +50,7 @@ from rag.chunker import CHUNK_TOKENS, ENCODING, OVERLAP_TOKENS, chunk_text  # no
 from rag.indexer import build_index  # noqa: E402
 from rag.ingestor import extract_text  # noqa: E402
 
+CORPUS = ROOT / "eval" / "corpus"  # frozen snapshot, see eval/corpus/SOURCE.txt
 KS = (1, 3, 5, 10)
 REASON_CONTEXT_CHUNKS = 8  # apps/api/main.py builds the answer prompt from chunks[:8]
 LLM_MODEL = "claude-sonnet-4-6"
@@ -191,7 +192,7 @@ def load_dataset(path: Path) -> list[dict]:
 def ingest_corpus(doc_paths: list[str], store_dir: str, embed_chunks_fn) -> dict:
     corpus = {}
     for rel in doc_paths:
-        source = (ROOT / rel).read_text(encoding="utf-8")
+        source = (CORPUS / rel).read_text(encoding="utf-8")
         t0 = time.perf_counter()
         pdf = render_pdf(source)
         pages, page_count = extract_text(pdf)
