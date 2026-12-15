@@ -24,7 +24,7 @@ def _stub_pipeline(monkeypatch, tmp_path, verifier):
     for key in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
         monkeypatch.setenv(key, "fixture")
 
-    async def documents():
+    async def documents(owner=None):
         return [{"document_id": "doc", "filename": "doc.pdf"}]
 
     prompts = []
