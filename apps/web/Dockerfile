@@ -1,6 +1,6 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY . .
+COPY --chown=node:node . .
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN --mount=type=secret,id=ca_bundle \
