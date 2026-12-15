@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 
 from anthropic import Anthropic
@@ -14,6 +15,34 @@ _SYSTEM = (
     "in the provided source excerpts. Be conservative — mark as 'medium' or 'high' risk "
     "if the answer makes claims not clearly supported by the sources."
 )
+
+
+def parse_verdict(raw: str, chunk_count: int) -> tuple[str, float, list[int]]:
+    """Validate model output; never invent fallback evidence."""
+    try:
+        raw = raw.strip()
+        if raw.startswith("```"):
+            parts = raw.split("```")
+            if len(parts) != 3 or parts[2].strip():
+                raise ValueError("Invalid fenced JSON")
+            raw = parts[1].strip()
+            if raw.startswith("json"):
+                raw = raw[4:].strip()
+        data = json.loads(raw)
+        risk = data["hallucination_risk"]
+        confidence = data["confidence"]
+        indices = data["cited_chunk_indices"]
+        if risk not in ("low", "medium", "high"):
+            raise ValueError("Invalid risk")
+        if type(confidence) not in (int, float) or not math.isfinite(confidence) or not 0 <= confidence <= 1:
+            raise ValueError("Invalid confidence")
+        if not isinstance(indices, list) or any(type(i) is not int or not 0 <= i < chunk_count for i in indices):
+            raise ValueError("Invalid evidence indices")
+        if not indices:
+            raise ValueError("No cited evidence")
+        return risk, float(confidence), list(dict.fromkeys(indices))[:5]
+    except (ValueError, TypeError, KeyError, OverflowError):
+        return "high", 0.0, []
 
 
 def run_verifier(state: ARWAState) -> dict:
@@ -41,7 +70,7 @@ def run_verifier(state: ARWAState) -> dict:
         }
 
     chunks_text = "\n\n".join(
-        f"[{i}] {c.filename} p.{c.page} (score {c.score:.2f}):\n{c.text[:400]}"
+        f"[{i}] {c.filename} p.{c.page} (score {c.score:.2f}):\n{c.text}"
         for i, c in enumerate(chunks)
     )
 
@@ -65,28 +94,8 @@ def run_verifier(state: ARWAState) -> dict:
     )
 
     elapsed_ms = int((time.perf_counter() - start) * 1000)
-    raw = response.content[0].text.strip()
-
-    try:
-        if raw.startswith("```"):
-            raw = raw.split("```")[1]
-            if raw.startswith("json"):
-                raw = raw[4:]
-        data = json.loads(raw)
-        risk = str(data.get("hallucination_risk", "medium"))
-        if risk not in ("low", "medium", "high"):
-            risk = "medium"
-        confidence = float(data.get("confidence", 0.7))
-        confidence = max(0.0, min(1.0, confidence))
-        cited_indices: list[int] = [int(i) for i in data.get("cited_chunk_indices", [])]
-    except (json.JSONDecodeError, ValueError, TypeError):
-        risk = "medium"
-        confidence = 0.65
-        cited_indices = list(range(min(3, len(chunks))))
-
-    # Fall back to all chunks if verifier returned no indices
-    if not cited_indices:
-        cited_indices = list(range(min(3, len(chunks))))
+    raw = "".join(getattr(block, "text", "") for block in response.content).strip()
+    risk, confidence, cited_indices = parse_verdict(raw, len(chunks))
 
     citations: list[Citation] = []
     for citation_num, chunk_idx in enumerate(cited_indices[:5], start=1):
@@ -106,7 +115,7 @@ def run_verifier(state: ARWAState) -> dict:
 
     step = AgentTraceStep(
         name="VERIFY",
-        status="complete",
+        status="complete" if cited_indices else "error",
         description=f"Hallucination risk: {risk.upper()}",
         duration_ms=elapsed_ms,
         payload={
