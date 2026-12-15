@@ -36,3 +36,6 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+data/*.db*
+apps/api/tokenizer/cl100k_base
