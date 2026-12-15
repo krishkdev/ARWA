@@ -28,3 +28,13 @@ Report sample size, model versions, retrieval settings, failures and per-categor
 - [ ] Test upload limits, empty/scanned PDFs, persistence and interrupted streams.
 - [ ] Add reproducible setup tests and restore container build support.
 - [ ] Add authentication and document-level authorization before shared deployment.
+
+## Offline scoring
+
+Run `python evaluate.py traces.jsonl -k 5` with one object per query. Use stable document/page/chunk identifiers in relevant and ranked retrieved. Judge each citation against the cited excerpt and each atomic answer claim against the source independently of verifier confidence. Record end-to-end latency through the final event and actual billed USD, or null when unknown. This schema example is a test fixture.
+
+```json
+{"relevant":["d1:p2:c0"],"retrieved":["d1:p2:c0"],"citation_supported":[true],"claim_supported":[true,false],"latency_ms":120,"cost_usd":null}
+```
+
+Recall is the mean fraction of distinct relevant IDs found in the first K ranks across queries with positives. Citation precision and faithfulness pool boolean judgments across queries. Empty denominators give null. P95 uses nearest rank. Any unknown cost makes the aggregate unknown. Retain refusals and failures in the case log and report coverage separately so abstentions cannot inflate quality claims. Keep traces outside Git.

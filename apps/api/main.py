@@ -45,6 +45,7 @@ STORE_DIR = os.environ.get(
     "FAISS_INDEX_PATH",
     str(_ROOT / "data" / "vector_store"),
 )
+os.environ.setdefault("FAISS_INDEX_PATH", STORE_DIR)
 OLD_METADATA_FILE = str(_ROOT / "data" / "documents.json")
 DB_PATH = str(_ROOT / "data" / "arwa.db")
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
@@ -212,7 +213,7 @@ async def upload_document(file: UploadFile = File(...)):
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are accepted.")
 
-    pdf_bytes = await file.read()
+    pdf_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(pdf_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="File exceeds 50 MB limit.")
     if len(pdf_bytes) == 0:
@@ -386,7 +387,6 @@ async def chat(req: ChatRequest):
             ) as stream:
                 async for delta in stream.text_stream:
                     full_answer += delta
-                    yield _sse({"type": "text", "delta": delta})
 
             reason_ms = int((time.monotonic() - t_reason) * 1000)
             reason_step: TraceStepDC = TraceStepDC(
@@ -414,6 +414,7 @@ async def chat(req: ChatRequest):
             if verify_step:
                 yield _sse({"type": "trace", "step": _trace_dc_to_dict(verify_step)})
 
+            yield _sse({"type": "text", "delta": full_answer})
             # ── Serialise for DONE event ─────────────────────────────────────
             citations_raw = state.get("citations", [])
             citations_out = [
@@ -458,7 +459,7 @@ async def chat(req: ChatRequest):
             yield "data: [DONE]\n\n"
 
         except Exception as exc:
-            yield _sse({"type": "error", "message": str(exc)})
+            yield _sse({"type": "error", "message": "Chat processing failed"})
             yield "data: [DONE]\n\n"
 
     return StreamingResponse(
