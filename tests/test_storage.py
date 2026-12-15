@@ -64,7 +64,7 @@ def test_verifier_failure_never_streams_answer(tmp_path, monkeypatch):
     for key in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
         monkeypatch.setenv(key, "fixture")
 
-    async def documents():
+    async def documents(owner=None):
         return [{"document_id": "fixture"}]
 
     async def tokens():

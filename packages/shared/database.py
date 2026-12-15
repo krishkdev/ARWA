@@ -12,6 +12,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 _engine: AsyncEngine | None = None
 
+# Namespace for rows written before per-session ownership existed and for
+# clients that send no session header.
+DEFAULT_OWNER = "default"
+
 
 def _get_engine() -> AsyncEngine:
     if _engine is None:
@@ -56,6 +60,13 @@ async def init_db(db_path: str | Path) -> None:
             "CREATE INDEX IF NOT EXISTS idx_messages_conv "
             "ON messages(conversation_id, created_at)"
         ))
+        # Additive migration: tag every row with its owning session.
+        for table in ("documents", "messages"):
+            cols = {r[1] for r in (await conn.execute(text(f"PRAGMA table_info({table})"))).fetchall()}
+            if "owner" not in cols:
+                await conn.execute(text(
+                    f"ALTER TABLE {table} ADD COLUMN owner TEXT NOT NULL DEFAULT '{DEFAULT_OWNER}'"
+                ))
 
 
 async def close_db() -> None:
@@ -72,13 +83,14 @@ async def upsert_document(
     chunk_count: int,
     status: str = "indexed",
     uploaded_at: str | None = None,
+    owner: str = DEFAULT_OWNER,
 ) -> None:
     ts = uploaded_at or datetime.now(timezone.utc).isoformat()
     async with _get_engine().begin() as conn:
         await conn.execute(
             text("""
-                INSERT INTO documents (id, filename, page_count, chunk_count, status, uploaded_at)
-                VALUES (:id, :fn, :pc, :cc, :st, :ua)
+                INSERT INTO documents (id, filename, page_count, chunk_count, status, uploaded_at, owner)
+                VALUES (:id, :fn, :pc, :cc, :st, :ua, :owner)
                 ON CONFLICT(id) DO UPDATE SET
                     filename    = excluded.filename,
                     page_count  = excluded.page_count,
@@ -86,16 +98,17 @@ async def upsert_document(
                     status      = excluded.status
             """),
             {"id": doc_id, "fn": filename, "pc": page_count,
-             "cc": chunk_count, "st": status, "ua": ts},
+             "cc": chunk_count, "st": status, "ua": ts, "owner": owner},
         )
 
 
-async def get_all_documents() -> list[dict[str, Any]]:
+async def get_all_documents(owner: str | None = None) -> list[dict[str, Any]]:
+    """Documents of one owner; owner=None (internal use only) returns every row."""
     async with _get_engine().connect() as conn:
         result = await conn.execute(text(
             "SELECT id, filename, page_count, chunk_count, status, uploaded_at "
-            "FROM documents ORDER BY uploaded_at DESC"
-        ))
+            "FROM documents WHERE (:owner IS NULL OR owner = :owner) ORDER BY uploaded_at DESC"
+        ), {"owner": owner})
         rows = result.fetchall()
     return [
         {"document_id": r[0], "filename": r[1], "page_count": r[2],
@@ -104,12 +117,12 @@ async def get_all_documents() -> list[dict[str, Any]]:
     ]
 
 
-async def get_document(doc_id: str) -> dict[str, Any] | None:
+async def get_document(doc_id: str, owner: str | None = None) -> dict[str, Any] | None:
     async with _get_engine().connect() as conn:
         result = await conn.execute(
             text("SELECT id, filename, page_count, chunk_count, status, uploaded_at "
-                 "FROM documents WHERE id = :id"),
-            {"id": doc_id},
+                 "FROM documents WHERE id = :id AND (:owner IS NULL OR owner = :owner)"),
+            {"id": doc_id, "owner": owner},
         )
         row = result.fetchone()
     if row is None:
@@ -127,6 +140,16 @@ async def delete_document_row(doc_id: str) -> None:
         await conn.execute(text("DELETE FROM documents WHERE id = :id"), {"id": doc_id})
 
 
+async def delete_messages_for_document(doc_id: str, owner: str) -> None:
+    """Purge stored answers and excerpts that were generated from a deleted document."""
+    async with _get_engine().begin() as conn:
+        await conn.execute(
+            text("DELETE FROM messages WHERE owner = :owner AND EXISTS "
+                 "(SELECT 1 FROM json_each(messages.document_ids) WHERE value = :id)"),
+            {"id": doc_id, "owner": owner},
+        )
+
+
 # ── Messages ──────────────────────────────────────────────────────────────────
 
 async def save_message(
@@ -139,6 +162,7 @@ async def save_message(
     confidence: float | None = None,
     hallucination_risk: str | None = None,
     trace: list[dict] | None = None,
+    owner: str = DEFAULT_OWNER,
 ) -> None:
     ts = datetime.now(timezone.utc).isoformat()
     async with _get_engine().begin() as conn:
@@ -146,10 +170,10 @@ async def save_message(
             text("""
                 INSERT OR IGNORE INTO messages
                     (id, conversation_id, document_ids, role, content,
-                     citations, confidence, hallucination_risk, trace, created_at)
+                     citations, confidence, hallucination_risk, trace, created_at, owner)
                 VALUES
                     (:id, :conv, :doc_ids, :role, :content,
-                     :citations, :confidence, :risk, :trace, :ts)
+                     :citations, :confidence, :risk, :trace, :ts, :owner)
             """),
             {
                 "id": msg_id,
@@ -162,21 +186,24 @@ async def save_message(
                 "risk": hallucination_risk,
                 "trace": json.dumps(trace) if trace is not None else None,
                 "ts": ts,
+                "owner": owner,
             },
         )
 
 
-async def get_conversation_messages(conversation_id: str) -> list[dict[str, Any]]:
+async def get_conversation_messages(
+    conversation_id: str, owner: str = DEFAULT_OWNER
+) -> list[dict[str, Any]]:
     async with _get_engine().connect() as conn:
         result = await conn.execute(
             text("""
                 SELECT id, role, content, citations, confidence,
                        hallucination_risk, trace, created_at
                 FROM messages
-                WHERE conversation_id = :conv
+                WHERE conversation_id = :conv AND owner = :owner
                 ORDER BY created_at ASC
             """),
-            {"conv": conversation_id},
+            {"conv": conversation_id, "owner": owner},
         )
         rows = result.fetchall()
     return [
