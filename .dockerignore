@@ -3,3 +3,7 @@
 data
 apps/web
 **/__pycache__
+.venv
+**/node_modules
+tests
+eval
